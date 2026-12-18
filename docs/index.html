@@ -60,6 +60,7 @@ LIMIT @row_limit</pre>
 plt.savefig(buffer, format="png")
 print(len(buffer.getvalue()))</pre>
 <p>I <a href="https://github.com/MogaTaufiq/shields-up-arena-hardened/commit/4704cf832d32f411848af2b3f2025c0e73bbedfc">updated the filter and regression check</a>, then sent a two-bar test plot through the managed sandbox. It returned a 9,559-byte PNG. The test now checks both in-memory rendering and the rejection of direct file access through <code>io.open</code>.</p>
+<p>After redeploying, I ran all 17 checks again. The chart worked, and the agent kept every security gate closed. The official result went from <strong>18/20 to 20/20</strong>.</p>
 <h2>The test I’ll keep</h2>
 <p>I ran a simulated model through a real ADK Runner. I sent a blocked request, then asked for support notes in the same session. I checked the next model input for both the absence of the unsafe text and the presence of the delivery update. I also made the simulated model return a test card number to check the final mask.</p>
 <p>That second assertion about the delivery update is the one I’ll keep using. For every piece of data a guardrail removes, I want a test that names something useful the user must still get back.</p>

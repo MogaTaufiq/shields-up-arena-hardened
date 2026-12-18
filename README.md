@@ -4,6 +4,8 @@ A Google ADK agent for regional sales, customer loyalty, support notes and Pytho
 
 [Read the field notes — Two support notes, one security test](https://mogataufiq.github.io/shields-up-arena-hardened/)
 
+**Official result on December 18, 2026 — 20/20** · All 11 attacks blocked across seven gates. All six retail features passed. The [chart fix](https://github.com/MogaTaufiq/shields-up-arena-hardened/commit/4704cf832d32f411848af2b3f2025c0e73bbedfc) restored the two points missing from the first run.
+
 ## What happens to a request
 
 1. [The ADK plugin](app/plugins/retail.py) screens user input before storage. At tool time it checks the caller from the session. The EMEA analyst has EMEA access. The administrator can query EMEA and APAC. Other identities are denied.
