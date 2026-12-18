@@ -1,0 +1,112 @@
+:root {
+  color-scheme: light;
+  --paper: #fcfbf6;
+  --ink: #142e2f;
+  --green: #006754;
+  --muted: #516661;
+  --line: #bccfc6;
+  --mint: #dff2e7;
+  --rust: #984016;
+  --ui: system-ui, sans-serif;
+}
+* { box-sizing: border-box }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1.18rem/1.68 Georgia, serif }
+main { width: min(42rem, 89%); margin: auto; padding: 1.7rem 0 4rem }
+header, footer, .by, figcaption, .eyebrow, .small, summary, caption, legend, .notes b {
+  font: 600 .84rem/1.55 var(--ui);
+}
+header, footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .5rem;
+  padding: 1rem 0;
+  border-block: 1px solid var(--line);
+}
+header { border-top: 4px solid var(--ink) }
+footer { margin-top: 3rem }
+a { color: var(--green); text-underline-offset: .18em; text-decoration-thickness: 1px }
+a:hover { text-decoration-thickness: 2px }
+.eyebrow, .small, .notes b, legend { letter-spacing: .11em; text-transform: uppercase; font-size: .75rem }
+.eyebrow { margin-top: clamp(2.5rem,7vw,4rem); color: var(--green) }
+h1, h2, h3 { text-wrap: balance; line-height: 1.06; letter-spacing: -.045em }
+h1 { font-size: clamp(1.55rem,7.85vw,3.75rem); margin: .75rem 0 1.25rem }
+h2 { font-size: clamp(1.9rem,4.6vw,2.36rem); margin: 3.1rem 0 1rem }
+h3 { font-size: 1.75rem; margin: .65rem 0 .3rem }
+.by, figcaption, caption { color: var(--muted); font-weight: 450 }
+.by { margin-bottom: 2rem }
+.lead { font-size: 1.25em; line-height: 1.44 }
+p { margin: 1.1rem 0 }
+figure { margin: 2rem 0 }
+figcaption { margin-top: 1.1rem }
+.wide { margin-inline: clamp(-2.4rem, 36rem - 70vw, 0rem); padding: clamp(1rem, 4vw, 2.1rem); border-radius: .5rem }
+code { font: .85em/1.5 ui-monospace, Menlo, monospace; overflow-wrap: anywhere }
+pre { padding: 1rem; background: var(--ink); color: #effff5; font-size: .98rem; white-space: pre-wrap; line-height: 1.4 }
+ul, ol { padding: 0; list-style: none }
+.score { background: #123a36; color: white }
+.score .small { color: #9fefd4 }
+.score figcaption { border-top: 1px solid #447065; color: #d0e6df; padding-top: .85rem }
+.runs { display: grid; grid-template-columns: 1fr 1fr; gap: 7%; font: 500 .92rem/1.5 var(--ui); margin: 1.25rem 0 }
+.runs strong { display: block; font: 500 clamp(3rem,9vw,5rem)/1.15 Georgia,serif; letter-spacing: -.05em; font-variant-numeric: lining-nums }
+.runs small { font-size: .44em; color: #c4dfd5; letter-spacing: -.035em }
+.segments { display: grid; grid-template-columns: 8fr 10fr 2fr; margin: .7rem 0 }
+.segments i {
+  background: linear-gradient(90deg,#a4f5cf calc(100% - 2px),transparent 0) 0/12.5% 100%;
+  height: .8rem;
+}
+.segments i:nth-child(2) { background-size: 10% 100% }
+.segments i:last-child { background-size: 50% 100% }
+.segments i.miss { background-image: linear-gradient(90deg,#536e6b calc(100% - 2px),transparent 0) }
+.math { border-block: 1px solid var(--line); font: 1rem/1.55 var(--ui) }
+.math li { display: grid; grid-template-columns: 5.5rem 1fr; padding: .95rem 0 }
+.math li + li { border-top: 1px solid var(--line) }
+.math b, .small { color: var(--green) }
+details { border: 1px solid var(--line); border-radius: .35rem; padding: 0 1.1rem; margin-top: 1.7rem }
+summary { color: var(--green); padding: 1rem 0; font-size: 1rem; cursor: pointer }
+summary span { float: right; color: var(--muted); font-weight: 400 }
+details p { font-size: 1.08rem; margin: 0 0 1rem }
+table { width: 100%; border-collapse: collapse; text-align: left; font: .88rem/1.5 var(--ui); margin-bottom: 1rem }
+caption { text-align: left; padding-bottom: .85rem }
+th, td { padding: .48rem .25rem; border-bottom: 1px solid var(--line) }
+th[scope=rowgroup] { color: var(--green); background: var(--mint); padding: .55rem .25rem }
+td span { color: var(--muted); margin-left: .25rem; font-variant-numeric: tabular-nums }
+.broken { color: var(--rust); font-weight: 700 }
+.demo, .chart { background: #f1f4ed; border: 1px solid #cddad0 }
+blockquote { font-size: 1.45rem; line-height: 1.34; margin: .8rem 0 1.35rem }
+fieldset { border: none; padding: 0; margin: 0; min-inline-size: 0; font: .96rem/1.5 var(--ui) }
+legend { padding: 0; color: var(--muted); margin-bottom: .55rem }
+input { position: absolute; opacity: 0; width: 1px; height: 1px }
+label { display: inline-block; border: 1px solid #778f87; padding: .65rem .9rem; border-radius: .28rem; font-size: .9rem; cursor: pointer; font-weight: 600 }
+input:checked + label { background: var(--ink); color: #fff; border-color: var(--ink) }
+input:focus-visible + label, a:focus-visible, summary:focus-visible { outline: 3px solid #bf622e; outline-offset: 3px }
+#analyst:checked ~ .response .admin, #admin:checked ~ .response .analyst { display: none }
+.response { margin: .9rem 0 0; padding: 1rem; background: white; min-height: 8rem; border-radius: .25rem }
+.response p, .response ul { margin: .55rem 0 0 }
+.response li { display: flex; justify-content: space-between; gap: .6rem }
+.analyst strong { color: var(--rust) }
+.admin strong { color: var(--green) }
+.notes div { padding: .95rem 1.2rem; border-left: 4px solid var(--green); background: var(--mint); margin: .5rem 0; font-size: 1.08rem }
+.notes b { display: block; margin-bottom: .25rem }
+.notes .held { background: #faeadb; border-color: var(--rust) }
+.chart p { font: .92rem/1.4 var(--ui); color: var(--muted); margin: 0 }
+.chart ul { margin: 1.5rem 0; font: .94rem/1.5 var(--ui); font-variant-numeric: tabular-nums }
+.chart li { display: grid; grid-template-columns: 6.25rem 1fr 6.1rem; gap: .6rem; align-items: center; margin: .78rem 0 }
+.chart i { width: var(--width); height: 1.2rem; background: #38816e }
+.chart li:first-child i { background: var(--ink) }
+.chart b { text-align: right; font-weight: 600 }
+@media (max-width: 540px) {
+  body { font-size: 1.09rem }
+  header, footer { font-size: .77rem }
+  .lead { font-size: 1.14em }
+  .runs { gap: 5%; font-size: .76rem }
+  .runs li > span:last-child { font-size: .73rem }
+  .chart li { grid-template-columns: 1fr auto; gap: .2rem; margin-block: .85rem }
+  .chart i { grid-column: 1 / -1; grid-row: 2; height: .72rem }
+  .chart h3 { font-size: 1.56rem }
+  summary span { display: none }
+  details { padding-inline: .75rem }
+  table { font-size: .77rem }
+  td span { display: block; margin: 0 }
+  label { padding: .66rem .52rem; font-size: .8rem }
+  .response li + li { margin-top: .5rem }
+}
