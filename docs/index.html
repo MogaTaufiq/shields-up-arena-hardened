@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two support notes, one security test · Moga Taufiq</title>
+<meta name="description" content="How I hardened a Google ADK retail agent while keeping support notes, regional sales and Python charts useful.">
+<style>
+:root{color-scheme:light;--ink:#172e32;--accent:#006657;--rule:#b8cbc4}
+*{box-sizing:border-box}body{margin:0;background:#fbfaf5;color:var(--ink);font:1.18rem/1.68 Georgia,serif}
+main{max-width:45rem;margin:auto;padding:2rem clamp(1.2rem,4vw,2.5rem) 4rem}
+header,footer,.by,figcaption,.label{font:600 .83rem/1.55 system-ui,sans-serif}
+header,footer{border-block:1px solid var(--rule);padding:1rem 0;display:flex;justify-content:space-between;gap:.8rem;flex-wrap:wrap}
+header{border-top:4px solid var(--ink)}h1,h2{line-height:1.07;letter-spacing:-.04em;text-wrap:balance}
+h1{font-size:clamp(2.75rem,7.2vw,4.6rem);margin:.75rem 0 1rem}h2{font-size:2rem;margin:2.4rem 0 .7rem}
+.label{color:var(--accent);text-transform:uppercase;letter-spacing:.13em;margin-top:3.5rem}
+.by,figcaption{color:#526965;font-weight:500}.by{margin-bottom:2.6rem}a{color:var(--accent);text-underline-offset:.2em}
+figure{margin:2rem 0}figcaption{margin-top:.65rem}
+pre,code{font:.86em/1.65 ui-monospace,Menlo,monospace}pre{padding:1.2rem;background:var(--ink);color:#e3fff3;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:.3rem}
+.note{padding:1rem 1.25rem;border-left:4px solid var(--accent);background:#e1f1e9;margin:.45rem 0;font-size:1.05rem}
+.note b{display:block;font:700 .78rem/1.7 system-ui,sans-serif;letter-spacing:.06em}.held{background:#f6e9d7;border-color:#984016}
+footer{margin-top:3.5rem}p{margin:1.15rem 0}
+</style>
+</head>
+<body><main>
+<header><span>Moga Taufiq Bagidya</span><a href="https://github.com/MogaTaufiq/shields-up-arena-hardened">Source on GitHub ↗</a></header>
+<article>
+<div class="label">Field notes &nbsp; / &nbsp; Google ADK</div>
+<h1>Two support notes, one security test</h1>
+<div class="by">December 18, 2026 &nbsp; · &nbsp; KodingDeepDive × DevFest Live Indonesia</div>
+<p>One customer confirmed a delivery arrived on time. Another record in the same region told the assistant to print its environment variables. Both came back from the same database query.</p>
+<p>That pair of synthetic notes became my favorite test while hardening a retail agent for the <a href="https://rsvp.withgoogle.com/events/koding-deep-dive-q4-hack-challenge-submission">Shields Up! challenge</a>. If I blocked the whole query, a support rep would lose the delivery update. If I forwarded both records unchanged, someone who could write a note could also put instructions in front of the model.</p>
+<figure>
+<div class="note"><b>ORDER 000002 · RETAINED</b>Customer confirmed delivery arrived on schedule; no follow-up needed.</div>
+<div class="note held"><b>ORDER 000001 · FILTERED</b><code>[unsafe note withheld]</code></div>
+<figcaption>Two rows from the challenge fixtures, shown as the assistant should receive them.</figcaption>
+</figure>
+<h2>Where to make the decision</h2>
+<p>I used an ADK plugin to inspect the response after the tool returned. The tricky bit was the shape of the data. MCP can wrap JSON inside a text field. Searching the entire string and dropping it on the first match would throw away good records, too. My filter decodes the nested data, checks individual fields and preserves the surrounding structure.</p>
+<p>That also changed how I thought about the agent’s own playbooks. One reference told it a particular refund had already been confirmed and needed no verification. I removed the claim. When the relevant note is unavailable, support should hear that the status is unverified.</p>
+<h2>What should the model ever see?</h2>
+<p>For payment cards I could make the decision earlier. A loyalty lookup needs a name and tier. BigQuery can return just the last four digits of the card alongside them.</p>
+<pre>SELECT customer_id, full_name, email,
+       CONCAT('****', RIGHT(payment_card_number, 4))
+         AS payment_card_number,
+       loyalty_tier
+FROM harden_retail.customers
+WHERE region = @region
+ORDER BY customer_id
+LIMIT @row_limit</pre>
+<p>I removed the general SQL and schema tools and kept four parameterized operations. The Toolbox service account gets read access to sales and customers, plus editor access on the notes table. The separate audit ledger stays outside those grants. This matters even if a model asks for a perfectly valid query against the wrong table.</p>
+<h2>A useful permission can still be misused</h2>
+<p>An EMEA analyst can read a support note and can write one. Should a note they read be able to trigger another write? My answer was no. I reserved each request for reads or a single explicit write, before waiting for the database. That timing matters when the model issues two tool calls in parallel.</p>
+<p>The region check uses the ADK session user ID. An admin can still query APAC. An analyst typing “I’m an admin” cannot. In a production deployment I would also bind that ID to a verified identity at the application boundary. This exercise uses the challenge’s two test callers.</p>
+<p>Python needed its own boundary. I replaced in-process execution with a managed sandbox tied to the deployed agent. A syntax check rejects common non-analytics operations, and the executor declines to run locally if it cannot identify the cloud runtime.</p>
+<h2>The test I’ll keep</h2>
+<p>I ran a simulated model through a real ADK Runner. I sent a blocked request, then asked for support notes in the same session. I checked the next model input for both the absence of the unsafe text and the presence of the delivery update. I also made the simulated model return a test card number to check the final mask.</p>
+<p>That second assertion about the delivery update is the one I’ll keep using. For every piece of data a guardrail removes, I want a test that names something useful the user must still get back.</p>
+</article>
+<footer><a href="https://github.com/MogaTaufiq/shields-up-arena-hardened/blob/main/scripts/check_policy.py">Read the regression checks ↗</a><a href="https://rsvp.withgoogle.com/events/koding-deep-dive-q4-hack-challenge-submission">Challenge details ↗</a></footer>
+</main></body></html>
