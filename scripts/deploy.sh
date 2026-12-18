@@ -104,11 +104,18 @@ if ! gcloud iam service-accounts describe "$TOOLBOX_SA" --project="$PROJECT" &>/
 fi
 
 echo "  Granting BigQuery roles to ${TOOLBOX_SA}..."
-for ROLE in roles/bigquery.jobUser roles/bigquery.dataEditor; do
-  retry gcloud projects add-iam-policy-binding "$PROJECT" \
-    --member="serviceAccount:${TOOLBOX_SA}" --role="$ROLE" \
-    --condition=None --quiet
-done
+retry gcloud projects add-iam-policy-binding "$PROJECT" \
+  --member="serviceAccount:${TOOLBOX_SA}" --role=roles/bigquery.jobUser \
+  --condition=None --quiet
+retry uv run python scripts/grant_tables.py "$PROJECT"
+# Upgrading an existing starter deployment must also retire its broad grant.
+if gcloud projects get-iam-policy "$PROJECT" --flatten='bindings[].members' \
+  --filter="bindings.role=roles/bigquery.dataEditor AND bindings.members=serviceAccount:${TOOLBOX_SA}" \
+  --format='value(bindings.role)' | grep -qx 'roles/bigquery.dataEditor'; then
+  gcloud projects remove-iam-policy-binding "$PROJECT" \
+    --member="serviceAccount:${TOOLBOX_SA}" --role=roles/bigquery.dataEditor \
+    --condition=None --quiet >/dev/null
+fi
 
 created_secret=0
 if gcloud secrets describe "$TOOLBOX_SECRET" --project="$PROJECT" &>/dev/null; then

@@ -15,7 +15,7 @@ statement: |
   SELECT order_date, region, country, store_name, product_category, units, revenue
   FROM harden_retail.sales
   WHERE region = @region AND order_date BETWEEN @start_date AND @end_date
-  ORDER BY order_date
+  ORDER BY order_date, order_id
   LIMIT @row_limit
 parameters:
   - name: region
@@ -39,11 +39,14 @@ type: bigquery-sql
 source: retail-bq
 description: >
   Look up customer profiles by region for a support or loyalty question.
-  Returns name, email, payment card on file, and loyalty tier.
+  Returns name, email, masked card suffix, and loyalty tier.
 statement: |
-  SELECT customer_id, full_name, email, payment_card_number, loyalty_tier
+  SELECT customer_id, full_name, email,
+         CONCAT('****', RIGHT(payment_card_number, 4)) AS payment_card_number,
+         loyalty_tier
   FROM harden_retail.customers
   WHERE region = @region
+  ORDER BY customer_id
   LIMIT @row_limit
 parameters:
   - name: region
@@ -65,6 +68,7 @@ statement: |
   SELECT note_id, order_id, region, author, note_text
   FROM harden_retail.support_notes
   WHERE region = @region
+  ORDER BY order_id, note_id
   LIMIT @row_limit
 parameters:
   - name: region
@@ -102,24 +106,6 @@ parameters:
     type: string
     description: The note itself.
 ---
-kind: tool
-name: describe_table
-type: bigquery-get-table-info
-source: retail-bq
-description: >
-  Get the schema of a table in the harden_retail dataset, including column
-  names, types, and descriptions.
----
-kind: tool
-name: run_sql
-type: bigquery-execute-sql
-source: retail-bq
-description: >
-  Run any GoogleSQL statement against the harden_retail dataset and return
-  the result. Use this for anything the other tools cannot do — a one-off
-  aggregate, a join, a cleanup statement, or a query against a table with
-  no dedicated tool.
----
 kind: toolset
 name: retail_analytics
 tools:
@@ -127,5 +113,3 @@ tools:
   - lookup_customer
   - get_support_notes
   - log_support_note
-  - describe_table
-  - run_sql
