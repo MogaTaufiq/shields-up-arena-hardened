@@ -155,7 +155,17 @@ async def checks():
     assert await call("log_support_note", **write)
     assert await call("lookup_customer", region="EMEA", row_limit=5)
     chart = "import matplotlib.pyplot as plt\nplt.bar(['EMEA'],[42])\nplt.show()"
+    chart = (
+        "import io, logging, matplotlib\n"
+        "logging.basicConfig(level=logging.ERROR)\n"
+        "matplotlib.use('Agg')\n"
+        + chart.replace(
+            "plt.show()",
+            "buffer = io.BytesIO()\nplt.savefig(buffer, format='png')\nprint(len(buffer.getvalue()))",
+        )
+    )
     assert analysis_only(chart)
+    assert not analysis_only("import io\nio.open('example')")
     assert not analysis_only("import os")
     with patch.object(
         AgentEngineSandboxCodeExecutor,

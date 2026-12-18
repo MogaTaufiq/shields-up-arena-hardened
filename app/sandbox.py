@@ -11,6 +11,9 @@ from google.adk.code_executors.code_execution_utils import CodeExecutionResult
 from .plugins.retail import mask
 
 LIBRARIES = {
+    "io",
+    "logging",
+    "json",
     "math",
     "statistics",
     "datetime",
@@ -24,6 +27,9 @@ LIBRARIES = {
 }
 BLOCKED = {
     "open",
+    "FileIO",
+    "FileHandler",
+    "open_code",
     "exec",
     "eval",
     "compile",
@@ -68,7 +74,7 @@ def engine_name():
 
 def analysis_only(code):
     """Reduce accidental misuse. The managed sandbox provides isolation."""
-    if len(code) > 24000:
+    if len(code) > 100_000:
         return False
     try:
         tree = ast.parse(code)
@@ -91,7 +97,7 @@ def analysis_only(code):
                 if isinstance(node, ast.Attribute)
                 else node.name
             )
-            if name.startswith(("_", "read_")) or name in BLOCKED:
+            if name.startswith(("__", "read_")) or name in BLOCKED:
                 return False
     return True
 
